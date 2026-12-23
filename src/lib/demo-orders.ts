@@ -19,6 +19,7 @@ export interface DemoOrder {
   savings_total: number;
   subtotal: number;
   status: "pending_review";
+  payment_method: string;
   payment_status: "not_configured";
   created_at: string;
   items: {
@@ -143,6 +144,7 @@ export function createDemoOrder(input: DemoOrderInput): DemoOrder {
     savings_total: mrpTotal - subtotal,
     subtotal,
     status: "pending_review",
+    payment_method: "cod",
     payment_status: "not_configured",
     created_at: new Date().toISOString(),
     items: orderItems,

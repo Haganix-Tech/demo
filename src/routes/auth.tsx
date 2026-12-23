@@ -76,7 +76,7 @@ function CustomerAuthPage() {
           result.status === "verified" &&
           (result.type === "recovery" || result.type === "invite")
         ) {
-          await navigate({ to: "/reset-password", replace: true });
+          await navigate({ to: "/reset-password", search: { redirect: "/auth" }, replace: true });
           return;
         }
         const { data } = await supabase.auth.getUser();

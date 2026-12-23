@@ -106,7 +106,7 @@ function PasswordSetupPage() {
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) throw signOutError;
       if (redirect === "/auth") {
-        await navigate({ to: "/auth", replace: true });
+        await navigate({ to: "/auth", search: { redirect: "/auth" }, replace: true });
       } else {
         await navigate({
           to: "/admin/login",
