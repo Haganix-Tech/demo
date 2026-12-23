@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796320491297,
+      "tag": "0000_create_storefront_catalog",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796544775249,
+      "tag": "0001_create_customer_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796609822521,
+      "tag": "0002_admin_customer_profile_read_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796694550370,
+      "tag": "0003_add_primary_owner_role",
+      "breakpoints": true
+    }
+  ]
+}
