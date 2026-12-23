@@ -1,39 +1,60 @@
-# Deploying GAJANANA
+# Production deployment
 
-This is a TanStack Start SSR app with Nitro. Use the project root containing package.json. Keep the existing repository and local environment files. For the smallest update, copy nitro.config.ts (new), src/lib/supabase-public-config.ts and .gitignore from this archive over the matching paths in the uploaded version. Review any newer edits before replacing files.
+## Vercel environment
 
-## Windows PowerShell
+In the Vercel project, set these four variables for Production (and Preview if used), using values
+from the same Supabase project:
 
-Use Node 24 and npm, as tested. The repository also contains a Bun lockfile. Set the host install command to npm ci to use the tested package-lock.json.
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
 
-```powershell
-npm ci
-npm test
-$env:NITRO_PRESET = "vercel"
+The `VITE_` pair is used by browser authentication. The server-side pair is required by protected
+account, checkout, and admin requests. Do not use a Supabase secret/service-role key for either
+publishable-key variable. Redeploy after changing environment variables.
+
+## Supabase email verification
+
+1. Apply the SQL migrations in `drizzle/migrations` that are not already applied.
+2. In Authentication > URL Configuration, set the Site URL to the live Vercel domain and add
+   `https://YOUR_DOMAIN/auth**` to the redirect URL allow list. Add the matching URL for each
+   Vercel Preview domain you will use to test signup; the `**` allows the auth page's redirect
+   query parameter.
+3. In Authentication > Sign In / Providers > Email, keep email signups enabled and turn **Confirm
+   email** on. Configure custom SMTP under Authentication > SMTP Settings for reliable delivery to
+   customer addresses; Supabase's default mail service is rate-limited and may only deliver to
+   project-authorized addresses.
+4. Register with a real email address. The customer auth page sends the confirmation link to that
+   address; opening it verifies the account and returns to `/auth`. The customer can then sign in
+   with the same email and password. If the link expires, use **Resend verification email**.
+
+The confirmation email and password are handled by Supabase Auth; the application does not send or
+store passwords in email.
+
+## Admin access
+
+Create an admin user in Supabase Authentication with the owner's real email and a strong,
+unique password. After applying the migrations, grant that account the admin role in the Supabase
+SQL editor:
+
+```sql
+insert into public.user_roles (user_id, role)
+select id, 'admin'
+from auth.users
+where lower(email) = lower('OWNER_EMAIL')
+on conflict do nothing;
+```
+
+Sign in at `/admin/login` using that approved email and password. `Admin` / `admin123` is only a
+local development demo credential; it is not a production admin account.
+
+## Local development
+
+Copy `.env.example` to `.env`, set the four values for your Supabase project, then run:
+
+```sh
+npm install
 npm run build
-Remove-Item Env:NITRO_PRESET
-git add nitro.config.ts src/lib/supabase-public-config.ts .gitignore
-git diff --cached --stat
-git commit -m "Bundle server dependencies with Nitro for deployment"
-git push origin main
+npm run dev
 ```
-
-Use the branch connected to production if different. Check that the staged list includes the new Nitro file and no private files.
-
-## Vercel
-
-Keep the existing TanStack Start setup. Use npm ci and npm run build. Leave the output directory override off. Set NITRO_PRESET to vercel in production if the host does not select it automatically. The tested output is .vercel/output. Deploy the new commit and check its commit ID. If necessary, redeploy that commit without the build cache.
-
-## Cloudflare Workers
-
-Use NITRO_PRESET=cloudflare-module as a build variable and npm run build. Nitro generates .output/server/wrangler.json with assets and nodejs_compat. Check the Worker name before publishing. Replace YOUR_WORKER_NAME with the exact existing name and run from the root.
-
-```powershell
-npx wrangler deploy --config .output/server/wrangler.json --name YOUR_WORKER_NAME --keep-vars
-```
-
-## Supabase and verification
-
-Keep VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY at build time and SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY at runtime, pointing to the same project. Keep private keys out of VITE_ variables and Git. Check the home page, a product, and sign-in on the deployed URL. If there is another 500, check the first exception on the new deployment.
-
-The original function failed when separated from its traced packages. The corrected builds render the home page in isolated local Node tests with mocked Supabase data. Live data, authentication, payments and host runtimes require separate verification.

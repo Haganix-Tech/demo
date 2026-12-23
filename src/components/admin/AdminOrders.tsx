@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { adminOrdersOptions } from "@/lib/admin-query";
+import { supabase } from "@/integrations/supabase/client";
+import { ORDER_STATUSES, paymentLabel } from "@/lib/order-status";
+import { toast } from "sonner";
 import { formatINR } from "@/lib/format";
 
 function formatOrderDate(value: string) {
@@ -16,6 +19,12 @@ function formatOrderDate(value: string) {
 export function AdminOrders() {
   const { data: orders } = useSuspenseQuery(adminOrdersOptions);
   const [query, setQuery] = useState("");
+  const queryClient = useQueryClient();
+  async function updateStatus(id: string, status: string) {
+    const { error } = await (supabase as any).rpc("admin_set_order_status", { _order_id: id, _status: status });
+    if (error) toast.error(error.message);
+    else await queryClient.invalidateQueries({ queryKey: ["admin"] });
+  }
   const normalizedQuery = query.trim().toLowerCase();
   const filteredOrders = orders.filter((order) =>
     `${order.order_number} ${order.customer_name} ${order.customer_email} ${order.customer_phone}`
@@ -29,7 +38,7 @@ export function AdminOrders() {
         <div>
           <h2 className="font-sans text-lg font-semibold">Customer orders</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Latest {orders.length} orders · payment is not configured
+            Latest {orders.length} orders · demo payments only
           </p>
         </div>
         <div className="relative w-full max-w-sm">
@@ -65,11 +74,13 @@ export function AdminOrders() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs">
-                  <span className="rounded-full bg-accent px-3 py-1 font-semibold text-accent-foreground">
-                    {order.status.replaceAll("_", " ")}
-                  </span>
+                  <select aria-label={`Status of ${order.order_number}`} value={order.status} onChange={(e) => void updateStatus(order.id, e.target.value)} className="rounded-md border border-input bg-background px-2 py-1">
+                    {Object.entries(ORDER_STATUSES).map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </select>
                   <span className="rounded-full bg-secondary px-3 py-1 font-semibold text-secondary-foreground">
-                    Payment not collected
+                    {paymentLabel(order)}
                   </span>
                 </div>
               </div>

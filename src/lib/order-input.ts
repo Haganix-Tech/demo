@@ -17,6 +17,8 @@ export const checkoutOrderSchema = z.object({
     .trim()
     .regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit PIN code."),
   deliveryNotes: z.string().trim().max(500),
+  paymentMethod: z.enum(["cod", "online"]),
+  paymentSuccess: z.boolean(),
   items: z
     .array(
       z.object({

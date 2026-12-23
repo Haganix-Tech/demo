@@ -127,7 +127,8 @@ function AdminLoginPage() {
       }
       return;
     }
-    if (isLocalDemo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    const loginEmail = email.trim();
+    if (isLocalDemo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail)) {
       setError(
         isLocalDemo
           ? "Demo sign-in failed. Check the username and password."
@@ -138,7 +139,7 @@ function AdminLoginPage() {
     setPending(true);
     try {
       const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
+        email: loginEmail,
         password,
       });
       if (signInError) {
@@ -218,7 +219,7 @@ function AdminLoginPage() {
                 </Label>
                 <Input
                   id="admin-email"
-                  type="text"
+                  type={isLocalDemo ? "text" : "email"}
                   autoComplete="username"
                   required
                   value={email}

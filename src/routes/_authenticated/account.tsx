@@ -1,3 +1,4 @@
+import { MyOrders } from "@/components/MyOrders";
 import * as React from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
@@ -240,9 +241,7 @@ function AuthenticatedAccountPage() {
         </aside>
       </div>
 
-      <p className="mt-6 rounded-lg border border-border bg-surface-subtle p-4 text-xs leading-relaxed text-muted-foreground">
-        Order history will appear here after the real catalogue and payment checkout are connected.
-      </p>
+      <MyOrders />
     </section>
   );
 }

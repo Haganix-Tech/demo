@@ -11,5 +11,5 @@ function cookieSet(cookieHeader: string): boolean {
 export const requestHasOwnerAdminSession = createServerFn({ method: "GET" }).handler(() => {
   if (isAdminDemoMode) return true;
   const cookie = getRequest()?.headers.get("cookie") ?? "";
-  return cookieSet(cookie);
+  return isAdminDemoMode && cookieSet(cookie);
 });

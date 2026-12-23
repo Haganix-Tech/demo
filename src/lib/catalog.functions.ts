@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { resolveSupabasePublicConfig } from "@/lib/supabase-public-config";
 import { demoHomeData } from "@/lib/demo-catalog";
 import { isAdminDemoMode } from "@/lib/admin-demo-mode";
 
 function createPublicSupabase() {
-  const url = process.env["SUPABASE_URL"]!;
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
+  const { url, key } = resolveSupabasePublicConfig();
+  if (!url || !key) throw new Error("Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.");
   return createClient<Database>(url, key, {
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
     global: {

@@ -8,7 +8,7 @@ function cookieSet(cookieHeader: string): boolean {
 
 export function hasOwnerAdminCookie(): boolean {
   if (typeof document === "undefined") return false;
-  return cookieSet(document.cookie);
+  return isAdminDemoMode && cookieSet(document.cookie);
 }
 
 export function usesLocalAdminWorkspace(): boolean {

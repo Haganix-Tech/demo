@@ -12,7 +12,9 @@ export const placeCustomerOrder = createServerFn({ method: "POST" })
     return parsed.data;
   })
   .handler(async ({ data, context }) => {
-    const { data: result, error } = await context.supabase.rpc("place_customer_order", {
+    const { data: result, error } = await (context.supabase as any).rpc("place_demo_order", {
+      _payment_method: data.paymentMethod,
+      _payment_success: data.paymentSuccess,
       _items: data.items.map(({ productId, quantity }) => ({
         product_id: productId,
         quantity,
@@ -43,7 +45,7 @@ export const getAdminOrders = createServerFn({ method: "GET" })
     const { data: orders, error: ordersError } = await context.supabase
       .from("orders")
       .select(
-        "id, order_number, user_id, customer_name, customer_email, customer_phone, address_line1, address_line2, city, state, postal_code, delivery_notes, mrp_total, savings_total, subtotal, status, payment_status, created_at",
+        "id, order_number, user_id, customer_name, customer_email, customer_phone, address_line1, address_line2, city, state, postal_code, delivery_notes, mrp_total, savings_total, subtotal, status, payment_status, payment_method, created_at",
       )
       .order("created_at", { ascending: false })
       .limit(100);

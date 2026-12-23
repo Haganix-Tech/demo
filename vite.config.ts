@@ -24,5 +24,6 @@ export default defineConfig({
   },
   nitro: {
     noExternals: true,
+    ...(process.env["VERCEL"] ? { preset: "vercel" } : {}),
   } as any,
 });

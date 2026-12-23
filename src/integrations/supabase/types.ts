@@ -10,6 +10,7 @@ export type Database = {
     Tables: {
       orders: {
         Row: {
+          payment_method: string
           address_line1: string;
           address_line2: string;
           city: string;

@@ -37,9 +37,11 @@ function CheckoutPage() {
   const [state, setState] = React.useState("");
   const [postalCode, setPostalCode] = React.useState("");
   const [deliveryNotes, setDeliveryNotes] = React.useState("");
+  const [paymentMethod, setPaymentMethod] = React.useState<"cod" | "online">("cod");
+  const [paymentSuccess, setPaymentSuccess] = React.useState(true);
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState("");
-  const [order, setOrder] = React.useState<{ order_number: string; subtotal: number } | null>(null);
+  const [order, setOrder] = React.useState<{ order_number: string; subtotal: number; note: string } | null>(null);
 
   React.useEffect(() => {
     let active = true;
@@ -106,6 +108,8 @@ function CheckoutPage() {
         state,
         postalCode,
         deliveryNotes,
+        paymentMethod,
+        paymentSuccess,
         items: cart.map(({ product, quantity }) => ({ productId: product.id, quantity })),
       };
       const createdOrder = isAdminDemoMode
@@ -114,8 +118,17 @@ function CheckoutPage() {
             items: cart.map(({ product, quantity }) => ({ product, quantity })),
           })
         : await placeOrder({ data: orderInput });
-      clearCart();
-      setOrder({ order_number: createdOrder.order_number, subtotal: createdOrder.subtotal });
+      const failed = paymentMethod === "online" && !paymentSuccess;
+      if (!failed) clearCart();
+      setOrder({
+        order_number: createdOrder.order_number,
+        subtotal: createdOrder.subtotal,
+        note: failed
+          ? "Simulated payment failed. This order was cancelled and your cart is kept, so you can try again."
+          : paymentMethod === "cod"
+            ? "Cash on Delivery: pay when your order arrives. Payment is pending."
+            : "Simulated online payment successful. No real money was charged.",
+      });
     } catch (submitError) {
       setError(
         submitError instanceof Error
@@ -143,19 +156,17 @@ function CheckoutPage() {
         <div className="rounded-xl border border-border bg-card p-6 text-center shadow-sm sm:p-10">
           <CheckCircle2 className="mx-auto h-12 w-12 text-primary" />
           <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-gold">
-            Order request received
+            Order confirmation
           </p>
-          <h1 className="mt-2 text-3xl font-semibold text-primary">Thank you for your order</h1>
+          <h1 className="mt-2 text-3xl font-semibold text-primary">Your order record</h1>
           <p className="mt-3 text-sm text-muted-foreground">
             Reference <strong className="text-foreground">{order.order_number}</strong>
           </p>
           <p className="mt-5 rounded-lg bg-surface-subtle p-4 text-left text-sm leading-relaxed text-muted-foreground">
-            Your order value is {formatINR(order.subtotal)}. It is pending admin review while
-            delivery availability is checked. No payment has been collected; payment will be
-            arranged after the store confirms your order.
+            Order value: {formatINR(order.subtotal)}. {order.note}
           </p>
           <Button asChild className="mt-6">
-            <Link to="/">Continue shopping</Link>
+            <Link to="/account">View my orders</Link>
           </Button>
         </div>
       </section>
@@ -340,6 +351,23 @@ function CheckoutPage() {
             </div>
           </section>
 
+          <fieldset className="space-y-3 rounded-xl border border-border bg-card p-5 text-sm shadow-sm sm:p-6">
+            <legend className="sr-only">Payment method</legend>
+            <h2 className="font-sans text-lg font-semibold text-primary">Payment method</h2>
+            {(["cod", "online"] as const).map((method) => (
+              <label key={method} className="flex items-center gap-2">
+                <input type="radio" name="payment" checked={paymentMethod === method} onChange={() => setPaymentMethod(method)} />
+                {method === "cod" ? "Cash on Delivery" : "Online payment (simulated)"}
+              </label>
+            ))}
+            {paymentMethod === "online" && (
+              <select aria-label="Simulated result" value={paymentSuccess ? "ok" : "fail"} onChange={(e) => setPaymentSuccess(e.target.value === "ok")} className="h-11 w-full rounded-md border border-input bg-background px-3">
+                <option value="ok">Simulate success</option>
+                <option value="fail">Simulate failure</option>
+              </select>
+            )}
+          </fieldset>
+
           {error && (
             <p
               role="alert"
@@ -389,11 +417,10 @@ function CheckoutPage() {
           </dl>
           <div className="mt-5 rounded-lg border border-border bg-card p-4 text-xs leading-relaxed text-muted-foreground">
             <p className="flex items-center gap-2 font-semibold text-primary">
-              <ShieldCheck className="h-4 w-4" /> No payment collected now
+              <ShieldCheck className="h-4 w-4" /> Demo payment only
             </p>
             <p className="mt-2">
-              Your order will be saved as pending. The admin will review stock and delivery
-              availability, then contact you about payment.
+              No real transaction takes place. The store reviews stock and delivery before confirming.
             </p>
           </div>
         </aside>

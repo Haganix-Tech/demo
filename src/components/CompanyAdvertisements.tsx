@@ -8,7 +8,6 @@ import { getDailyAdvertisementIndex } from "@/lib/advertisement-rotation";
 import watches from "@/assets/gajanana-watches-poster.png.asset.json";
 import kitchen from "@/assets/gajanana-kitchen-poster.png.asset.json";
 import travel from "@/assets/gajanana-travel-poster.png.asset.json";
-import film from "@/assets/gajanana-watch-film.mp4.asset.json";
 
 type Advertisement = {
   id: string;
@@ -24,9 +23,9 @@ const samples: Advertisement[] = [
   {
     id: "watch-film",
     title: "GAJANANA Watches",
-    subtitle: "Company film",
+    subtitle: "Watch collection",
     image: watches.url,
-    video: film.url,
+    video: "",
     href: "/c/watches",
     sample: true,
     poster: false,
