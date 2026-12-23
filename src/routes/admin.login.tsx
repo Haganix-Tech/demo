@@ -106,7 +106,7 @@ function AdminLoginPage() {
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
-    if (validateAdminDemoCredentials(email, password, isLocalDemo)) {
+    if (validateAdminDemoCredentials(email, password)) {
       setPending(true);
       try {
         startOwnerAdminSession();
@@ -127,48 +127,7 @@ function AdminLoginPage() {
       }
       return;
     }
-    const loginEmail = email.trim();
-    if (isLocalDemo || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail)) {
-      setError(
-        isLocalDemo
-          ? "Demo sign-in failed. Check the username and password."
-          : "Invalid credentials. Use Admin / admin123 or your approved Supabase admin email.",
-      );
-      return;
-    }
-    setPending(true);
-    try {
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: loginEmail,
-        password,
-      });
-      if (signInError) {
-        setError(
-          signInError.status === 429
-            ? "Too many attempts. Please wait before trying again."
-            : "Sign-in failed. Check your approved admin email and password. Your account must also be confirmed.",
-        );
-        return;
-      }
-      const { isAdmin } = await checkAdmin();
-      if (!isAdmin) {
-        await queryClient.cancelQueries();
-        queryClient.clear();
-        await supabase.auth.signOut();
-        setError("Administrator approval is required. This account cannot access the admin area.");
-        return;
-      }
-      setPassword("");
-      await navigate({ to: "/admin/dashboard", replace: true });
-    } catch (authError) {
-      setError(
-        authError instanceof Error
-          ? authError.message
-          : "Administrator access could not be verified. Please try again.",
-      );
-    } finally {
-      setPending(false);
-    }
+    setError("Invalid username or password. Use Admin and admin123.");
   }
 
   return (
@@ -201,35 +160,31 @@ function AdminLoginPage() {
               </p>
             )}
             <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-gold">
-              Restricted access
+              Admin Access
             </p>
             <h2 className="mt-2 font-sans text-2xl font-bold text-primary">
-              {isLocalDemo ? "Sign in to review demo orders" : "Sign in to your workspace"}
+              Sign in to Admin Panel
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              {isLocalDemo
-                ? "Enter the temporary Admin demo credentials."
-                : "Only approved GAJANANA administrator accounts can continue."}
+              Enter your admin username and password.
             </p>
 
             <form onSubmit={(event) => void handleSubmit(event)} className="mt-6 space-y-4">
               <div>
-                <Label htmlFor="admin-email">
-                  {isLocalDemo ? "Username" : "Approved admin email"}
-                </Label>
+                <Label htmlFor="admin-username">Username</Label>
                 <Input
-                  id="admin-email"
-                  type={isLocalDemo ? "text" : "email"}
+                  id="admin-username"
+                  type="text"
                   autoComplete="username"
                   required
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder={isLocalDemo ? "Admin" : "you@example.com"}
+                  placeholder="Admin"
                   className="mt-2"
                 />
               </div>
               <div>
-                <Label htmlFor="admin-password">{isLocalDemo ? "Demo password" : "Password"}</Label>
+                <Label htmlFor="admin-password">Password</Label>
                 <div className="relative mt-2">
                   <Input
                     id="admin-password"
@@ -238,7 +193,7 @@ function AdminLoginPage() {
                     required
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    placeholder={isLocalDemo ? "admin123" : undefined}
+                    placeholder="admin123"
                     className="pr-12"
                   />
                   <Button
@@ -263,29 +218,8 @@ function AdminLoginPage() {
                 </p>
               )}
               <Button type="submit" disabled={pending} className="h-11 w-full">
-                {pending
-                  ? "Signing in…"
-                  : isLocalDemo
-                    ? "Preview demo sign-in"
-                    : "Sign In to Admin"}
+                {pending ? "Signing in…" : "Sign In to Admin"}
               </Button>
-              {!isLocalDemo && (
-                <Button
-                  type="button"
-                  variant="link"
-                  disabled={pending}
-                  className="w-full"
-                  onClick={() => void sendPasswordLink()}
-                >
-                  Set or reset password
-                </Button>
-              )}
-              {recoverySent && (
-                <p role="status" className="text-sm text-muted-foreground">
-                  If this email has an account, a secure password link has been sent. Check your
-                  inbox and spam folder.
-                </p>
-              )}
             </form>
 
             <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
