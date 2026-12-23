@@ -132,6 +132,34 @@ function CustomerAuthPage() {
     }
   }
 
+  async function sendPasswordReset() {
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError("Enter your account email address first.");
+      return;
+    }
+    setPending(true);
+    setError("");
+    setSuccess("");
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+        redirectTo: `${window.location.origin}/reset-password?redirect=%2Fauth`,
+      });
+      if (resetError) throw resetError;
+      setSuccess(
+        "If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.",
+      );
+    } catch (resetError) {
+      setError(
+        resetError instanceof Error
+          ? resetError.message
+          : "The password reset email could not be sent. Please try again.",
+      );
+    } finally {
+      setPending(false);
+    }
+  }
+
   async function submitEmailPassword(event: React.FormEvent) {
     event.preventDefault();
     setError("");
@@ -188,7 +216,7 @@ function CustomerAuthPage() {
         setMode("sign-in");
         setSuccess(
           data.session
-            ? "Your account has been created. Please sign in."
+            ? "Your account was created without email verification, so Supabase sent no confirmation email. Enable Confirm email in your Supabase Auth settings if you want customers to verify their address."
             : "Account created. Open the verification link in this browser, then sign in. Check your spam folder if it does not arrive.",
         );
         return;
@@ -199,11 +227,14 @@ function CustomerAuthPage() {
         password,
       });
       if (signInError) {
-        const unconfirmed = signInError.message.toLowerCase().includes("email not confirmed");
+        const message = signInError.message.toLowerCase();
+        const unconfirmed = message.includes("email not confirmed");
         setError(
           unconfirmed
             ? "Your email is not verified yet. Open the verification link, or resend it below, then sign in."
-            : signInError.message,
+            : message.includes("invalid login credentials")
+              ? "Email or password does not match this account. Check your details or use the password reset link below."
+              : signInError.message,
         );
         return;
       }
@@ -401,6 +432,16 @@ function CustomerAuthPage() {
               </Button>
             </form>
 
+            {!isAdminDemoMode && mode === "sign-in" && (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => void sendPasswordReset()}
+                className="mt-4 w-full text-center text-sm font-semibold text-primary hover:underline disabled:opacity-60"
+              >
+                Forgot password?
+              </button>
+            )}
             {!isAdminDemoMode && (
               <button
                 type="button"

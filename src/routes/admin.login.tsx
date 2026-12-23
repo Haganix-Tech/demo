@@ -132,7 +132,7 @@ function AdminLoginPage() {
       setError(
         isLocalDemo
           ? "Demo sign-in failed. Check the username and password."
-          : "Sign-in failed. Check your approved administrator email and password.",
+          : "Enter the approved admin email created in Supabase. The Admin/admin123 demo login only works in local development.",
       );
       return;
     }

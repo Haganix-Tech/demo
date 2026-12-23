@@ -3,11 +3,15 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LockKeyhole } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { completeCapturedAuthCallback } from "@/lib/capture-auth-callback";
+import { safeRedirectPath } from "@/lib/auth-utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/reset-password")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    redirect: safeRedirectPath(search["redirect"], "/admin/login"),
+  }),
   head: () => ({
     meta: [
       { title: "Set Your Password – GAJANANA" },
@@ -28,6 +32,7 @@ export const Route = createFileRoute("/reset-password")({
 
 function PasswordSetupPage() {
   const navigate = useNavigate();
+  const { redirect } = Route.useSearch();
   const { queryClient } = Route.useRouteContext();
   const [ready, setReady] = useState(false);
   const [checking, setChecking] = useState(true);
@@ -59,7 +64,7 @@ function PasswordSetupPage() {
             (userId === data.user?.id && Number(expires) > Date.now());
           if (authError || !data.user || !fromEmail) {
             setError(
-              "This password link is invalid or expired. Request a new link from Admin Sign In.",
+              "This password link is invalid or expired. Request a new password link and try again.",
             );
           } else {
             setReady(true);
@@ -100,11 +105,15 @@ function PasswordSetupPage() {
       queryClient.clear();
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) throw signOutError;
-      await navigate({
-        to: "/admin/login",
-        search: { redirect: "/admin/dashboard" },
-        replace: true,
-      });
+      if (redirect === "/auth") {
+        await navigate({ to: "/auth", replace: true });
+      } else {
+        await navigate({
+          to: "/admin/login",
+          search: { redirect: "/admin/dashboard" },
+          replace: true,
+        });
+      }
     } catch {
       setError(
         "Password setup could not finish. Please return to Admin Sign In and try your new password.",

@@ -18,9 +18,9 @@ publishable-key variable. Redeploy after changing environment variables.
 
 1. Apply the SQL migrations in `drizzle/migrations` that are not already applied.
 2. In Authentication > URL Configuration, set the Site URL to the live Vercel domain and add
-   `https://YOUR_DOMAIN/auth**` to the redirect URL allow list. Add the matching URL for each
-   Vercel Preview domain you will use to test signup; the `**` allows the auth page's redirect
-   query parameter.
+   `https://YOUR_DOMAIN/auth**` and `https://YOUR_DOMAIN/reset-password**` to the redirect URL
+   allow list. Add the matching URLs for each Vercel Preview domain you will use; `**` allows
+   callback query parameters.
 3. In Authentication > Sign In / Providers > Email, keep email signups enabled and turn **Confirm
    email** on. Configure custom SMTP under Authentication > SMTP Settings for reliable delivery to
    customer addresses; Supabase's default mail service is rate-limited and may only deliver to
